@@ -1,4 +1,3 @@
-
 export function App() {
   return (
     <main className="mx-auto grid max-w-2xl gap-4 p-4">
