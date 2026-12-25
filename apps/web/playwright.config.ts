@@ -22,7 +22,14 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     {
       name: "mobile-360",
-      use: { ...devices["Pixel 5"], viewport: { width: 360, height: 740 } },
+      use: {
+        baseURL: `http://localhost:${PORT}`,
+        trace: "on-first-retry",
+        permissions: ["microphone"],
+        launchOptions: {
+          args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+        },
+      },
     },
   ],
 });
