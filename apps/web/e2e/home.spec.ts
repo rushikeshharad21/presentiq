@@ -8,9 +8,9 @@ test("home page shows the product name and the configured recording limit", asyn
   await expect(page.getByText("Maximum recording length: 10 minutes")).toBeVisible();
 });
 
-test("primary button meets the touch target size", async ({ page }) => {
+test("primary link meets the touch target size", async ({ page }) => {
   await page.goto("/");
-  const box = await page.getByRole("button", { name: "Start practice" }).boundingBox();
+  const box = await page.getByRole("link", { name: "Start practice" }).boundingBox();
   expect(box).not.toBeNull();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
   expect(box?.width ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
