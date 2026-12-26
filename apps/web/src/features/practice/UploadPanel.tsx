@@ -1,10 +1,15 @@
-import type { ChangeEvent } from "react";
+import { useEffect, type ChangeEvent } from "react";
 import { config } from "../../shared/config/config";
 import { formatDuration } from "./audio/formatDuration";
 import { AUDIO_ACCEPT } from "./audio/validateAudioFile";
+import type { TakeInput } from "./take/take";
 import { useAudioUpload, type UploadState } from "./useAudioUpload";
 
 const BYTES_PER_MB = 1024 * 1024;
+
+interface UploadPanelProps {
+  onTake: (input: TakeInput) => void;
+}
 
 function describeState(state: UploadState): string {
   switch (state.status) {
@@ -19,9 +24,15 @@ function describeState(state: UploadState): string {
   }
 }
 
-export function UploadPanel() {
+export function UploadPanel({ onTake }: UploadPanelProps) {
   const { state, selectFile } = useAudioUpload();
   const maxMb = Math.round(config.audio.maxUploadBytes / BYTES_PER_MB);
+
+  useEffect(() => {
+    if (state.status === "ready") {
+      onTake({ source: "upload", label: state.fileName, audio: state.audio });
+    }
+  }, [state, onTake]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

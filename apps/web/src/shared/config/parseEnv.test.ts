@@ -3,6 +3,7 @@ import { parseEnv } from "./parseEnv";
 
 const validSource = {
   VITE_API_BASE_PATH: "/api",
+  VITE_MIN_AUDIO_SECONDS: "10",
   VITE_MAX_AUDIO_SECONDS: "600",
   VITE_MAX_UPLOAD_MB: "30",
   VITE_WHISPER_MODEL_ID: "onnx-community/whisper-base_timestamped",
@@ -13,7 +14,7 @@ describe("parseEnv", () => {
   it("maps valid variables to typed config", () => {
     expect(parseEnv(validSource)).toEqual({
       api: { basePath: "/api" },
-      audio: { maxSeconds: 600, maxUploadBytes: 30 * 1024 * 1024 },
+      audio: { minSeconds: 10, maxSeconds: 600, maxUploadBytes: 30 * 1024 * 1024 },
       whisper: { modelId: "onnx-community/whisper-base_timestamped" },
       features: { aiFeedback: true },
     });
@@ -33,6 +34,12 @@ describe("parseEnv", () => {
   it("rejects an unknown flag value", () => {
     expect(() => parseEnv({ ...validSource, VITE_ENABLE_AI_FEEDBACK: "yes" })).toThrow(
       /VITE_ENABLE_AI_FEEDBACK/,
+    );
+  });
+
+  it("rejects a minimum length that is not below the maximum", () => {
+    expect(() => parseEnv({ ...validSource, VITE_MIN_AUDIO_SECONDS: "600" })).toThrow(
+      /VITE_MIN_AUDIO_SECONDS/,
     );
   });
 });

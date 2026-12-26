@@ -1,5 +1,11 @@
+import { useEffect } from "react";
 import { formatDuration } from "./audio/formatDuration";
+import type { TakeInput } from "./take/take";
 import { useRecorder, type RecorderState } from "./useRecorder";
+
+interface RecordingPanelProps {
+  onTake: (input: TakeInput) => void;
+}
 
 function describeState(state: RecorderState): string {
   switch (state.status) {
@@ -18,11 +24,17 @@ function describeState(state: RecorderState): string {
   }
 }
 
-export function RecordingPanel() {
+export function RecordingPanel({ onTake }: RecordingPanelProps) {
   const { state, elapsedSeconds, level, start, stop } = useRecorder();
   const isRecording = state.status === "recording";
   const isBusy = state.status === "requesting" || state.status === "processing";
   const buttonTone = isRecording ? "bg-bad" : "bg-accent";
+
+  useEffect(() => {
+    if (state.status === "ready") {
+      onTake({ source: "recording", label: "Microphone recording", audio: state.audio });
+    }
+  }, [state, onTake]);
 
   return (
     <section className="grid gap-3 rounded-card border border-border bg-surface p-4">

@@ -2,17 +2,23 @@ import { z } from "zod";
 
 const BYTES_PER_MB = 1024 * 1024;
 
-const envSchema = z.object({
-  VITE_API_BASE_PATH: z.string().startsWith("/"),
-  VITE_MAX_AUDIO_SECONDS: z.coerce.number().int().positive(),
-  VITE_MAX_UPLOAD_MB: z.coerce.number().positive(),
-  VITE_WHISPER_MODEL_ID: z.string().min(1),
-  VITE_ENABLE_AI_FEEDBACK: z.enum(["true", "false"]),
-});
+const envSchema = z
+  .object({
+    VITE_API_BASE_PATH: z.string().startsWith("/"),
+    VITE_MIN_AUDIO_SECONDS: z.coerce.number().int().positive(),
+    VITE_MAX_AUDIO_SECONDS: z.coerce.number().int().positive(),
+    VITE_MAX_UPLOAD_MB: z.coerce.number().positive(),
+    VITE_WHISPER_MODEL_ID: z.string().min(1),
+    VITE_ENABLE_AI_FEEDBACK: z.enum(["true", "false"]),
+  })
+  .refine((env) => env.VITE_MIN_AUDIO_SECONDS < env.VITE_MAX_AUDIO_SECONDS, {
+    message: "must be smaller than VITE_MAX_AUDIO_SECONDS",
+    path: ["VITE_MIN_AUDIO_SECONDS"],
+  });
 
 export interface AppConfig {
   api: { basePath: string };
-  audio: { maxSeconds: number; maxUploadBytes: number };
+  audio: { minSeconds: number; maxSeconds: number; maxUploadBytes: number };
   whisper: { modelId: string };
   features: { aiFeedback: boolean };
 }
@@ -35,6 +41,7 @@ export function parseEnv(source: Record<string, unknown>): AppConfig {
   return {
     api: { basePath: env.VITE_API_BASE_PATH },
     audio: {
+      minSeconds: env.VITE_MIN_AUDIO_SECONDS,
       maxSeconds: env.VITE_MAX_AUDIO_SECONDS,
       maxUploadBytes: env.VITE_MAX_UPLOAD_MB * BYTES_PER_MB,
     },
