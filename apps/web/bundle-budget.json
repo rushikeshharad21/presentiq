@@ -1,4 +1,4 @@
 {
   "initialJsGzipKb": 150,
-  "ignoredChunkPatterns": []
+  "ignoredChunkPatterns": ["transcribe.worker"]
 }
