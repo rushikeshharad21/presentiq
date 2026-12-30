@@ -17,6 +17,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { VITE_FAKE_SPEECH: "true" },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

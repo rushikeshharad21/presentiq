@@ -16,7 +16,7 @@ describe("parseEnv", () => {
       api: { basePath: "/api" },
       audio: { minSeconds: 10, maxSeconds: 600, maxUploadBytes: 30 * 1024 * 1024 },
       whisper: { modelId: "onnx-community/whisper-base_timestamped" },
-      features: { aiFeedback: true },
+      features: { aiFeedback: true, fakeSpeech: false },
     });
   });
 
@@ -41,5 +41,9 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...validSource, VITE_MIN_AUDIO_SECONDS: "600" })).toThrow(
       /VITE_MIN_AUDIO_SECONDS/,
     );
+  });
+
+  it("enables the fake speech engine only when asked", () => {
+    expect(parseEnv({ ...validSource, VITE_FAKE_SPEECH: "true" }).features.fakeSpeech).toBe(true);
   });
 });

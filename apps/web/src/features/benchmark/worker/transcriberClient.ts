@@ -1,9 +1,10 @@
 import type { LanguageChoice, LoadResult, ModelConfig, TranscribeResult } from "../types";
 import type { WorkerEvent, WorkerRequest } from "./messages";
+import type { SpeechClient } from "../speechClient";
 
 type Listener = (event: WorkerEvent) => void;
 
-export class TranscriberClient {
+export class TranscriberClient implements SpeechClient {
   private readonly worker = new Worker(new URL("./transcribe.worker.ts", import.meta.url), {
     type: "module",
   });

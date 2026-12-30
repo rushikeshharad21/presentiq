@@ -10,6 +10,8 @@ const envSchema = z
     VITE_MAX_UPLOAD_MB: z.coerce.number().positive(),
     VITE_WHISPER_MODEL_ID: z.string().min(1),
     VITE_ENABLE_AI_FEEDBACK: z.enum(["true", "false"]),
+
+    VITE_FAKE_SPEECH: z.enum(["true", "false"]).default("false"),
   })
   .refine((env) => env.VITE_MIN_AUDIO_SECONDS < env.VITE_MAX_AUDIO_SECONDS, {
     message: "must be smaller than VITE_MAX_AUDIO_SECONDS",
@@ -20,7 +22,7 @@ export interface AppConfig {
   api: { basePath: string };
   audio: { minSeconds: number; maxSeconds: number; maxUploadBytes: number };
   whisper: { modelId: string };
-  features: { aiFeedback: boolean };
+  features: { aiFeedback: boolean; fakeSpeech: boolean };
 }
 
 function formatIssues(error: z.ZodError): string {
@@ -46,6 +48,9 @@ export function parseEnv(source: Record<string, unknown>): AppConfig {
       maxUploadBytes: env.VITE_MAX_UPLOAD_MB * BYTES_PER_MB,
     },
     whisper: { modelId: env.VITE_WHISPER_MODEL_ID },
-    features: { aiFeedback: env.VITE_ENABLE_AI_FEEDBACK === "true" },
+    features: {
+      aiFeedback: env.VITE_ENABLE_AI_FEEDBACK === "true",
+      fakeSpeech: env.VITE_FAKE_SPEECH === "true",
+    },
   };
 }

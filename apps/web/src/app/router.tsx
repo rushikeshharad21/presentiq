@@ -23,6 +23,12 @@ export const router = createBrowserRouter([
           Component: (await import("../features/practice/PracticePage")).PracticePage,
         }),
       },
+      {
+        path: "benchmark",
+        lazy: async () => ({
+          Component: (await import("../features/benchmark/BenchmarkPage")).BenchmarkPage,
+        }),
+      },
       { path: "*", Component: NotFoundPage },
     ],
   },

@@ -1,9 +1,6 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { metricValue } from "./support/metricValue";
 import { createWav } from "./support/wav";
-
-function metricValue(panel: Locator, label: string): Locator {
-  return panel.getByText(label, { exact: true }).locator("xpath=following-sibling::dd");
-}
 
 test("audio metrics report the pause in an uploaded take", async ({ page }) => {
   await page.goto("/practice");
